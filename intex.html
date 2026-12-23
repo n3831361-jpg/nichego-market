@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>НИЧЕГО-МАРКЕТ</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #ece8df;
+      --text: #161616;
+      --muted: #66635c;
+      --line: rgba(22, 22, 22, 0.16);
+      --accent: #8c6d46;
+      --danger: #a62b2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    .btn {
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.danger { color: var(--danger); border-color: var(--danger); }
+
+    .theme-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .theme-switch input { display: none; }
+    .theme-track {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      position: relative;
+    }
+    .theme-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+    }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 20px 12px 64px; }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 500;
+    }
+    .hero p { margin: 0 0 18px; color: var(--muted); }
+
+    .admin-bar {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .admin-bar.open { display: flex; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      aspect-ratio: 4 / 3;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .meta { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+    .title { margin: 0; font-size: 16px; }
+    .desc { margin: 0; font-size: 13px; color: var(--muted); flex: 1; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: min(740px, 100%);
+      max-height: 90vh;
+      overflow: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field input, .field textarea {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .delivery {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .error-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--danger);
+      background: rgba(166, 43, 43, 0.14);
+      color: var(--danger);
+      font-weight: 600;
+    }
+    .error-banner.show { display: block; }
+
+    .chat-grid { display: grid; grid-template-columns: 210px 1fr; gap: 10px; }
+    .chat-grid.single { grid-template-columns: 1fr; }
+    .tickets { border: 1px solid var(--line); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+    .ticket { text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 8px; cursor: pointer; }
+    .ticket.active { border-color: var(--accent); }
+    .msgs {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      height: 240px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+    .msg { max-width: 82%; padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+    .msg.client { align-self: flex-end; background: var(--accent); color: #fff; }
+    .msg.operator { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); }
+    @media (max-width: 620px) { .chat-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">НИЧЕГО-МАРКЕТ</div>
+      <div class="controls">
+        <label class="theme-switch" title="Светлая тема зафиксирована">
+          <span>Свет</span>
+          <input type="checkbox" id="themeToggle" disabled />
+          <span class="theme-track"><span class="theme-thumb"></span></span>
+          <span>Тьма</span>
+        </label>
+        <button class="btn" id="supportBtn" type="button">Поддержка</button>
+        <button class="btn" id="adminChatsBtn" type="button" style="display:none;">
+          Чаты (<span id="ticketsCount">0</span>)
+        </button>
+        <button class="btn" id="cartBtn" type="button">Корзина (<span id="cartCount">0</span>)</button>
+        <button class="btn" id="lockBtn" type="button" title="Вход администратора">Вход</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Искусство абсолютной бесполезности в музейной форме.</h1>
+      <p>Лимитированная коллекция предметов, которые выглядят как роскошь и не делают ничего полезного.</p>
+    </section>
+
+    <section class="admin-bar" id="adminBar">
+      <strong>Админка активна</strong>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn primary" id="addProdBtn" type="button">+ Добавить товар</button>
+        <button class="btn" id="resetProdBtn" type="button">Восстановить базовые</button>
+        <button class="btn danger" id="logoutBtn" type="button">Выйти</button>
+      </div>
+    </section>
+
+    <section class="grid" id="catalog"></section>
+  </main>
+
+  <div class="backdrop" id="cartModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Корзина и доставка</h2>
+        <button class="btn" type="button" data-close="cartModal">✕</button>
+      </div>
+      <div id="cartItems"></div>
+      <div style="margin-top:12px;">
+        <label class="delivery"><span><input type="radio" name="deliv" value="pigeon" checked /> Голубь</span><strong>1 490 ₽</strong></label>
+        <label class="delivery"><span><input type="radio" name="deliv" value="snail" /> Улитка</span><strong>890 ₽</strong></label>
+        <label class="delivery"><span><input type="radio" name="deliv" value="psychic" /> Экстрасенс</span><strong>4 990 ₽</strong></label>
+      </div>
+      <div class="row" style="margin:12px 0;"><span>Итого:</span><strong id="cartTotal">0 ₽</strong></div>
+      <div class="error-banner" id="payError"></div>
+      <button class="btn primary" id="payBtn" type="button" style="width:100%; justify-content:center;">Оплатить</button>
+    </div>
+  </div>
+
+  <div class="backdrop" id="chatModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="chatTitle">Поддержка сайта</h2>
+        <button class="btn" type="button" data-close="chatModal">✕</button>
+      </div>
+      <div class="chat-grid single" id="chatGrid">
+        <div class="tickets" id="ticketList" style="display:none;"></div>
+        <div>
+          <div class="msgs" id="msgs"></div>
+          <form id="chatForm" style="display:flex; gap:8px;">
+            <input id="chatInput" type="text" placeholder="Напишите сообщение..." style="flex:1; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--bg);" />
+            <button class="btn primary" type="submit">Отправить</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="prodModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="prodTitleHead">+ Добавить товар</h2>
+        <button class="btn" type="button" data-close="prodModal">✕</button>
+      </div>
+      <form id="prodForm">
+        <input type="hidden" id="pId" />
+        <div class="field"><label>Название</label><input id="pName" required /></div>
+        <div class="field"><label>Категория</label><input id="pCat" value="Объект" required /></div>
+        <div class="field"><label>Цена (₽)</label><input id="pPrice" type="number" min="0" value="9900" required /></div>
+        <div class="field"><label>Ссылка на фото</label><input id="pImg" placeholder="https://..." /></div>
+        <div class="field"><label>Описание</label><textarea id="pDesc" rows="3" required></textarea></div>
+        <button class="btn primary" type="submit">Сохранить</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="backdrop" id="loginModal">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <h2>Вход администратора</h2>
+        <button class="btn" type="button" data-close="loginModal">✕</button>
+      </div>
+      <form id="loginForm">
+        <div class="field"><label>Пароль</label><input id="passInput" type="password" placeholder="admin2026" required /></div>
+        <button class="btn primary" type="submit" style="width:100%; justify-content:center;">Войти</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const mem = {};
+      function readStore(k, fallback) {
+        try {
+          const v = window.localStorage.getItem(k);
+          return v ? JSON.parse(v) : fallback;
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : fallback;
+        }
+      }
+      function writeStore(k, v) {
+        mem[k] = v;
+        try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+      }
+
+      const DEFAULTS = [
+        { id: "1", name: "Нож без лезвия", cat: "Кухня", price: 12900, desc: "Силуэт шеф-ножа без режущей кромки.", img: "" },
+        { id: "2", name: "Дуршлаг без дырок", cat: "Кухня", price: 8400, desc: "Идеально удерживает воду вместе с макаронами.", img: "" },
+        { id: "3", name: "Зонт в крупную сетку", cat: "Погода", price: 15500, desc: "Максимальная циркуляция дождя.", img: "" },
+        { id: "4", name: "Wi-Fi кабель 10 м", cat: "Связь", price: 4200, desc: "Передаёт воздух в премиальной оплётке.", img: "" },
+        { id: "5", name: "Банка тишины", cat: "Интерьер", price: 6700, desc: "Вакуумный сосуд для пауз.", img: "" },
+        { id: "6", name: "Весы для совести", cat: "Измерения", price: 19900, desc: "Всегда показывают 0.00 г.", img: "" },
+        { id: "7", name: "Часы на 0 секунд", cat: "Время", price: 11200, desc: "Мгновенный переход в прошлое.", img: "" },
+        { id: "8", name: "Невидимый шарф", cat: "Гардероб", price: 9300, desc: "Не греет и не мнётся.", img: "" }
+      ];
+      const DELIV = {
+        pigeon: { price: 1490, err: "Ошибка оплаты: на данный момент нет свободного голубя." },
+        snail: { price: 890, err: "Ошибка оплаты: на данный момент нет свободной улитки." },
+        psychic: { price: 4990, err: "Ошибка оплаты: на данный момент нет свободного экстрасенса." }
+      };
+
+      let products = readStore("nm_p_v2", DEFAULTS);
+      let cart = readStore("nm_c_v2", {});
+      let isAdmin = false;
+      const myId = "buyer-1";
+      let tickets = readStore("nm_tk_v2", {
+        "buyer-1": { name: "Вы", msgs: [{ s: "operator", t: "Здравствуйте! Это поддержка сайта НИЧЕГО-МАРКЕТ. Чем помочь?" }] },
+        "buyer-2": { name: "Покупатель #2", msgs: [{ s: "client", t: "Когда освободится голубь?" }] }
+      });
+      let activeTicket = myId;
+      let chatMode = "client";
+
+      const $ = id => document.getElementById(id);
+      const rub = n => new Intl.NumberFormat("ru-RU").format(Number(n) || 0) + " ₽";
+      const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+      const openM = id => $(id).classList.add("open");
+      const closeM = id => $(id).classList.remove("open");
+
+      function saveAll() {
+        writeStore("nm_p_v2", products);
+        writeStore("nm_c_v2", cart);
+        writeStore("nm_tk_v2", tickets);
+      }
+
+      function applyUI() {
+        document.documentElement.setAttribute("data-theme", "light");
+        $("themeToggle").checked = false;
+        $("adminBar").classList.toggle("open", isAdmin);
+        $("adminChatsBtn").style.display = isAdmin ? "inline-flex" : "none";
+        $("lockBtn").textContent = isAdmin ? "Админ" : "Вход";
+        $("ticketsCount").textContent = Object.keys(tickets).length;
+        $("cartCount").textContent = Object.values(cart).reduce((a, b) => a + b, 0);
+
+        $("catalog").innerHTML = products.map(p => `
+          <article class="card">
+            <div class="thumb">${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}">` : `<span class="meta">${esc(p.cat)}</span>`}</div>
+            <div class="card-body">
+              <div class="meta">${esc(p.cat)}</div>
+              <h3 class="title">${esc(p.name)}</h3>
+              <p class="desc">${esc(p.desc)}</p>
+              <div class="row">
+                <strong>${rub(p.price)}</strong>
+                <button class="btn primary" type="button" data-add="${esc(p.id)}">В корзину</button>
+              </div>
+              ${isAdmin ? `
+                <div class="row">
+                  <button class="btn" type="button" data-edit="${esc(p.id)}">Редактировать</button>
+                  <button class="btn danger" type="button" data-del="${esc(p.id)}">Удалить</button>
+                </div>
+              ` : ""}
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function renderCart() {
+        let sum = 0;
+        const entries = Object.entries(cart).filter(([, q]) => q > 0);
+        $("cartItems").innerHTML = entries.length ? entries.map(([id, q]) => {
+          const p = products.find(x => x.id === id);
+          if (!p) return "";
+          sum += p.price * q;
+          return `<div class="row" style="padding:6px 0; border-bottom:1px solid var(--line);"><span>${esc(p.name)} × ${q}</span><strong>${rub(p.price * q)}</strong></div>`;
+        }).join("") : `<p style="color:var(--muted);">Корзина пуста.</p>`;
+        const checked = document.querySelector('input[name="deliv"]:checked');
+        const m = checked ? checked.value : "pigeon";
+        $("cartTotal").textContent = rub(sum + (DELIV[m] ? DELIV[m].price : 0));
+      }
+
+      function renderMsgs() {
+        const t = tickets[activeTicket] || { msgs: [] };
+        $("msgs").innerHTML = t.msgs.map(m => `<div class="msg ${esc(m.s)}">${esc(m.t)}</div>`).join("");
+        $("msgs").scrollTop = $("msgs").scrollHeight;
+      }
+
+      function openChat(mode) {
+        chatMode = mode;
+        const grid = $("chatGrid");
+        const list = $("ticketList");
+        if (mode === "admin" && isAdmin) {
+          $("chatTitle").textContent = "Все чаты покупателей";
+          grid.classList.remove("single");
+          list.style.display = "flex";
+          if (!tickets[activeTicket]) activeTicket = Object.keys(tickets)[0] || myId;
+          list.innerHTML = Object.entries(tickets).map(([id, t]) =>
+            `<button type="button" class="ticket ${id === activeTicket ? "active" : ""}" data-ticket="${esc(id)}"><strong>${esc(t.name)}</strong></button>`
+          ).join("");
+        } else {
+          $("chatTitle").textContent = "Поддержка сайта";
+          grid.classList.add("single");
+          list.style.display = "none";
+          activeTicket = myId;
+        }
+        renderMsgs();
+        openM("chatModal");
+      }
+
+      $("catalog").addEventListener("click", e => {
+        const addBtn = e.target.closest("[data-add]");
+        if (addBtn) {
+          const id = addBtn.getAttribute("data-add");
+          cart[id] = (cart[id] || 0) + 1;
+          saveAll();
+          applyUI();
+          return;
+        }
+        const editBtn = e.target.closest("[data-edit]");
+        if (editBtn) {
+          const p = products.find(x => x.id === editBtn.getAttribute("data-edit"));
+          if (!p) return;
+          $("prodTitleHead").textContent = "Редактировать товар";
+          $("pId").value = p.id;
+          $("pName").value = p.name;
+          $("pCat").value = p.cat;
+          $("pPrice").value = p.price;
+          $("pImg").value = p.img || "";
+          $("pDesc").value = p.desc;
+          openM("prodModal");
+          return;
+        }
+        const delBtn = e.target.closest("[data-del]");
+        if (delBtn) {
+          products = products.filter(x => x.id !== delBtn.getAttribute("data-del"));
+          saveAll();
+          applyUI();
+        }
+      });
+
+      $("ticketList").addEventListener("click", e => {
+        const tBtn = e.target.closest("[data-ticket]");
+        if (!tBtn) return;
+        activeTicket = tBtn.getAttribute("data-ticket");
+        openChat("admin");
+      });
+
+      $("supportBtn").addEventListener("click", () => openChat("client"));
+      $("adminChatsBtn").addEventListener("click", () => openChat("admin"));
+      $("lockBtn").addEventListener("click", () => {
+        $("passInput").value = "";
+        openM("loginModal");
+      });
+      $("cartBtn").addEventListener("click", () => {
+        $("payError").classList.remove("show");
+        renderCart();
+        openM("cartModal");
+      });
+      document.querySelectorAll('input[name="deliv"]').forEach(r => {
+        r.addEventListener("change", () => {
+          $("payError").classList.remove("show");
+          renderCart();
+        });
+      });
+      $("payBtn").addEventListener("click", () => {
+        const checked = document.querySelector('input[name="deliv
